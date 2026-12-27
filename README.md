@@ -1,23 +1,30 @@
 # TaskFlow API
 
-A RESTful backend API for task management, built using Node.js and Express.js.
+A RESTful backend API for task management, built using Node.js, Express.js, MongoDB, and Mongoose.
 
 ## Project Overview
 
-TaskFlow API provides endpoints to create, retrieve, update and delete tasks. It uses temporary in-memory storage for Task CRUD operations. MongoDB integration is planned for the next development phase.
+TaskFlow API is a backend application that provides RESTful endpoints to create, retrieve, update, and delete tasks.
+
+The project uses MongoDB Atlas for cloud database storage and Mongoose for database modeling and operations. It also includes request validation, API security, error handling, search, and pagination.
 
 ## Technologies Used
 
 - Node.js
 - Express.js
 - JavaScript (ES Modules)
+- MongoDB Atlas – Cloud database
+- Mongoose – MongoDB object modeling
 - Zod – Request validation
+- dotenv – Environment variable management
 - Helmet – Security headers
 - CORS – Cross-origin resource sharing
 - Morgan – HTTP request logging
 - Express Rate Limit – API rate limiting
 
 ## Features
+
+### Core API Features
 
 - RESTful API architecture
 - Versioned API routes (`/api/v1`)
@@ -28,7 +35,59 @@ TaskFlow API provides endpoints to create, retrieve, update and delete tasks. It
 - CORS support
 - Request logging using Morgan
 - Rate limiting (100 requests per 15 minutes)
-- Health check endpoint
+- API and database health check
+
+### MongoDB Integration
+
+- MongoDB Atlas cloud database connection
+- Mongoose schema and model
+- Persistent task storage
+- Task validation using Mongoose
+- Automatic creation and update timestamps
+- MongoDB text indexing
+- Database connection pooling
+- Database connection event monitoring
+
+### Search and Pagination
+
+- Search tasks using text queries
+- Retrieve tasks page by page
+- Configurable page size
+- Maximum page size limit of 100
+
+## Project Structure
+
+```text
+taskflow-api/
+│
+├── src/
+│   ├── controllers/
+│   │   └── taskController.js
+│   │
+│   ├── db/
+│   │   └── connect.js
+│   │
+│   ├── middleware/
+│   │   ├── security.js
+│   │   └── validateTask.js
+│   │
+│   ├── models/
+│   │   └── Task.js
+│   │
+│   ├── routes/
+│   │   └── taskRoutes.js
+│   │
+│   └── utils/
+│
+├── screenshots/
+├── tests/
+├── .env
+├── .gitignore
+├── package.json
+├── package-lock.json
+├── server.js
+└── README.md
+```
 
 ## API Endpoints
 
@@ -41,9 +100,11 @@ Base URL: `http://localhost:5000`
 | POST | `/api/v1/tasks` | Create a task |
 | PUT | `/api/v1/tasks/:id` | Update a task |
 | DELETE | `/api/v1/tasks/:id` | Delete a task |
-| GET | `/api/health` | Check API health |
+| GET | `/api/health` | Check API and database health |
 
-## Example Request – Create Task
+## Example Requests
+
+### Create Task
 
 **POST** `/api/v1/tasks`
 
@@ -54,8 +115,38 @@ Base URL: `http://localhost:5000`
 }
 ```
 
+### Get All Tasks
+
+**GET** `/api/v1/tasks`
+
+### Search Tasks
+
+**GET** `/api/v1/tasks?search=MongoDB`
+
+### Pagination
+
+**GET** `/api/v1/tasks?page=1&limit=10`
+
+### Update Task
+
+**PUT** `/api/v1/tasks/:id`
+
+```json
+{
+  "text": "Complete MongoDB integration",
+  "completed": true
+}
+```
+
+### Delete Task
+
+**DELETE** `/api/v1/tasks/:id`
+
+Replace `:id` with the actual MongoDB task ID.
+
 ## Validation Rules
 
+- Task text is required.
 - Task text must contain at least 3 characters.
 - Task text cannot exceed 255 characters.
 - Completed must be a Boolean value when provided.
@@ -65,44 +156,96 @@ Base URL: `http://localhost:5000`
 
 - 200 – Successful request
 - 201 – Resource created
-- 400 – Validation error
+- 400 – Validation error or invalid ID
 - 404 – Resource or route not found
 - 429 – Too many requests
 - 500 – Internal server error
+- 503 – Database unavailable (health check)
 
 ## Installation and Setup
 
-1. Clone the repository.
-2. Install dependencies:
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/kinagipriya66-cloud/taskflow-api.git
+```
+
+### 2. Open the Project Folder
+
+```bash
+cd taskflow-api
+```
+
+### 3. Install Dependencies
 
 ```bash
 npm install
 ```
 
-3. Create a `.env` file and add:
+### 4. Configure Environment Variables
+
+Create a `.env` file in the root directory.
+
+Add your own MongoDB Atlas connection string:
 
 ```env
 PORT=5000
+MONGODB_URI=your_mongodb_connection_string
 ```
 
-4. Start the development server:
+**Important:** Never upload your `.env` file or expose your MongoDB credentials on GitHub.
+
+### 5. Start the Development Server
 
 ```bash
 npm run dev
 ```
 
-5. Open `http://localhost:5000` in your browser.
+The API will run at:
+
+`http://localhost:5000`
+
+### 6. Check API Health
+
+Open:
+
+`http://localhost:5000/api/health`
+
+A successful response confirms that the API and database are connected.
+
+## Database Configuration
+
+- Database: MongoDB Atlas
+- ODM: Mongoose
+- Database name: `taskflowdb`
+- Collection: `tasks`
+- Indexing: Text index on the task text field
+- Connection pooling configured through Mongoose.
 
 ## API Testing
 
-The API endpoints were tested using Thunder Client in Visual Studio Code.
+The API was tested using Thunder Client and PowerShell.
 
-## Future Improvements
+Testing included:
 
-- MongoDB database integration using Mongoose.
-- Persistent task storage.
-- Authentication and authorization.
+- Create, retrieve, update, and delete tasks
+- MongoDB data persistence
+- Search functionality
+- Pagination
+- Request validation
+- Invalid task ID handling
+- Non-existent task handling
+- Database health check
+- Database connection after server restart
+- MongoDB text index verification
+
+## Screenshots
+
+API testing screenshots are available in the `screenshots/` folder.
 
 ## Author
 
 TaskFlow API – SoftNexis Internship Project
+
+**GitHub Repository:**  
+https://github.com/kinagipriya66-cloud/taskflow-api
