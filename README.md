@@ -239,6 +239,25 @@ Testing included:
 - Database connection after server restart
 - MongoDB text index verification
 
+### Performance Testing
+
+API performance was measured using PowerShell `Measure-Command` by sending 10 consecutive GET requests to the task endpoint.
+
+**Test Results:**
+- Number of requests: 10
+- Average response time: 65.40 ms
+- Median response time: 37.50 ms
+- Fastest response time: 35.01 ms
+- Slowest response time: 310.67 ms
+
+### Database Resilience Testing
+
+- Verified the API health check while MongoDB was connected.
+- Temporarily restricted the application's IP access in MongoDB Atlas.
+- Observed the application fail to establish a database connection during startup.
+- Restored the IP access and successfully restarted the application.
+- Verified that the API health check returned a successful database connection.
+
 ## Screenshots
 
 API testing screenshots are available in the `screenshots/` folder.
