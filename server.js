@@ -9,6 +9,7 @@ import mongoose from 'mongoose';
 import { rateLimit } from 'express-rate-limit';
 
 import taskRouter from './src/routes/taskRoutes.js';
+
 import {
     notFound,
     errorHandler
@@ -31,22 +32,22 @@ const apiLimiter = rateLimit({
     }
 });
 
-// Security middleware
+// Security Middleware
 app.use(helmet());
 
-// CORS middleware
+// CORS Middleware
 app.use(cors());
 
-// Request logging
+// Request Logging
 app.use(morgan('dev'));
 
-// Apply rate limiting to API routes
+// Apply Rate Limiting to API Routes
 app.use('/api/', apiLimiter);
 
-// Parse JSON request bodies
+// Parse JSON Request Bodies
 app.use(express.json());
 
-// API welcome route
+// API Welcome Route
 app.get('/', (req, res) => {
     res.json({
         message: 'Welcome to TaskFlow API',
@@ -65,27 +66,46 @@ app.get('/api/health', (req, res) => {
     });
 });
 
-// Versioned task routes
+// Check Database Connection Before Task Requests
+app.use('/api/v1/tasks', (req, res, next) => {
+    if (mongoose.connection.readyState !== 1) {
+        return res.status(503).json({
+            success: false,
+            message: 'Database is currently unavailable. Please try again later.'
+        });
+    }
+
+    next();
+});
+
+// Versioned Task Routes
 app.use('/api/v1/tasks', taskRouter);
 
-// Handle unknown routes
+// Handle Unknown Routes
 app.use(notFound);
 
-// Central error handling
+// Central Error Handling
 app.use(errorHandler);
 
-// Start server after connecting to MongoDB
-const startServer = async () => {
+// Connect to MongoDB with Retry Handling
+const connectDatabase = async () => {
     try {
         await connectDB();
-
-        app.listen(PORT, () => {
-            console.log(`TaskFlow API running at http://localhost:${PORT}`);
-        });
     } catch (error) {
-        console.error('Failed to start server:', error.message);
-        process.exit(1);
+        console.error('Database connection failed.');
+        console.log('Retrying MongoDB connection in 10 seconds...');
+
+        setTimeout(connectDatabase, 10000);
     }
+};
+
+// Start Server
+const startServer = () => {
+    app.listen(PORT, () => {
+        console.log(`TaskFlow API running at http://localhost:${PORT}`);
+
+        connectDatabase();
+    });
 };
 
 startServer();
