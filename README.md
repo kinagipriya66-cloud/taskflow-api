@@ -262,6 +262,17 @@ API performance was measured using PowerShell `Measure-Command` by sending 10 co
 
 API testing screenshots are available in the `screenshots/` folder.
 
+
+## Database Connection Resilience
+
+- The API server starts even if MongoDB is temporarily unavailable.
+- The application retries the initial MongoDB connection every 10 seconds after a connection failure.
+- Task API requests return HTTP 503 Service Unavailable when the database is disconnected.
+- The health check endpoint reports the current database connection status.
+- Mongoose connection events are monitored for successful connections, disconnections, and errors.
+- Connection pooling is configured with a maximum pool size of 10 and a minimum pool size of 2.
+
+
 ## Author
 
 TaskFlow API – SoftNexis Internship Project
