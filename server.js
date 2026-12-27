@@ -1,9 +1,12 @@
 
+import 'dotenv/config';
+
 import express from 'express';
 import cors from 'cors';
 import morgan from 'morgan';
 import helmet from 'helmet';
-import rateLimit from 'express-rate-limit';
+import mongoose from 'mongoose';
+import { rateLimit } from 'express-rate-limit';
 
 import taskRouter from './src/routes/taskRoutes.js';
 import {
@@ -11,13 +14,15 @@ import {
     errorHandler
 } from './src/middleware/security.js';
 
+import connectDB from './src/db/connect.js';
+
 const app = express();
 const PORT = process.env.PORT || 5000;
 
 // API Rate Limiting
 const apiLimiter = rateLimit({
-    windowMs: 15 * 60 * 1000, // 15 minutes
-    limit: 100, // Maximum 100 requests
+    windowMs: 15 * 60 * 1000,
+    limit: 100,
     standardHeaders: 'draft-8',
     legacyHeaders: false,
     message: {
@@ -37,6 +42,7 @@ app.use(morgan('dev'));
 
 // Apply rate limiting to API routes
 app.use('/api/', apiLimiter);
+
 // Parse JSON request bodies
 app.use(express.json());
 
@@ -48,11 +54,14 @@ app.get('/', (req, res) => {
     });
 });
 
-// API health check
+// API and Database Health Check
 app.get('/api/health', (req, res) => {
-    res.json({
-        success: true,
-        message: 'TaskFlow API is healthy'
+    const dbStatus = mongoose.connection.readyState;
+
+    res.status(dbStatus === 1 ? 200 : 503).json({
+        success: dbStatus === 1,
+        message: 'TaskFlow API Health Check',
+        database: dbStatus === 1 ? 'Connected' : 'Disconnected'
     });
 });
 
@@ -65,7 +74,18 @@ app.use(notFound);
 // Central error handling
 app.use(errorHandler);
 
-// Start server
-app.listen(PORT, () => {
-    console.log(`TaskFlow API running at http://localhost:${PORT}`);
-});
+// Start server after connecting to MongoDB
+const startServer = async () => {
+    try {
+        await connectDB();
+
+        app.listen(PORT, () => {
+            console.log(`TaskFlow API running at http://localhost:${PORT}`);
+        });
+    } catch (error) {
+        console.error('Failed to start server:', error.message);
+        process.exit(1);
+    }
+};
+
+startServer();
